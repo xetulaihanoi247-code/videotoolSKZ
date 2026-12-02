@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tải video">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0e0b1a">
+<title>Workspace tải video về</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: công cụ nội bộ, gọn, thao tác nhanh bằng một tay trên điện thoại
+IDEA: khay chọn clip trong phòng dựng — chọn, xem độ trùng, tải về máy
+PICTURE: chính danh sách video là hình; thanh tải dính đáy
+COLOUR and TYPE: nền tím đêm của tool gốc, một màu tím nhấn, xanh/vàng/đỏ cho % trùng; Be Vietnam Pro
+LAYOUT: một cột, tối đa 640px, bộ lọc gói gọn, tab đáy như app
+*/
+:root{color-scheme:dark;--bg:#0e0b1a;--card:#171327;--line:#2a2442;--ink:#ece9f6;--mute:#9a93b5;--acc:#8b5cf6;--acc2:#a78bfa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.hd{display:flex;align-items:center;gap:10px;min-height:60px}
+.hd h1{font-size:15px;font-weight:600;margin:0;flex:1;line-height:1.25}
+.hd h1 small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.pill{border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600;background:var(--ok);color:#06281c}
+.pill.away{background:var(--acc);color:#fff}
+h2{font-size:32px;line-height:1.05;margin:22px 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 14px;font-size:15px}
+details.tip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--mute)}
+details.tip summary{color:var(--ink);font-weight:600;cursor:pointer}
+details.tip b{color:var(--ink)}
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+input[type=search],select,textarea,input[type=url]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px;font-size:16px}
+.btn{border:0;border-radius:12px;min-height:46px;padding:0 18px;font-weight:600;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:420px){.filters{grid-template-columns:1fr 1fr}.filters select:first-child{grid-column:1/-1}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;font-size:14px;color:var(--mute)}
+.bar button{background:none;border:0;color:var(--acc2);font-weight:600;min-height:44px;padding:0 4px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:44px 84px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 4px;transition:border-color .15s}
+.item.sel{border-color:var(--acc)}
+.item.done{opacity:.55}
+.ck{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;padding:0}
+.ck span{width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center}
+.sel .ck span{background:var(--acc);border-color:var(--acc)}
+.sel .ck span::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+.th{position:relative;width:84px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#241d3d}
+.th img,.th svg{width:100%;height:100%;object-fit:cover;display:block}
+.th em{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:12px;background:#000a;border-radius:6px;padding:0 5px}
+.ch{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.av{width:22px;height:22px;border-radius:6px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.tt{font-weight:600;font-size:15px;line-height:1.3;margin:4px 0 2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-right:6px}
+.tag.goc{background:#1e3a5f;color:#93c5fd}.tag.bam{background:#3b2563;color:#c4b5fd}
+.meta{font-size:13px;color:var(--mute);line-height:1.6}.meta span{white-space:nowrap}
+.d-ok{color:var(--ok)}.d-warn{color:var(--warn)}.d-bad{color:var(--bad)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px;border:1px dashed var(--line);border-radius:16px}
+.dock{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;padding:0 16px;pointer-events:none}
+.dock .in{max-width:608px;margin:0 auto;display:flex;gap:8px;pointer-events:auto;transform:translateY(120%);opacity:0;transition:.2s}
+.dock.on .in{transform:none;opacity:1}
+.dock .btn{flex:1;box-shadow:0 8px 30px #0008}.dock .btn.ghost{background:var(--card)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#120e22;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{background:none;border:0;min-height:64px;display:grid;place-items:center;gap:2px;font-size:12px;color:var(--mute);padding:6px 0}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--acc2)}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:#2a2442;border:1px solid var(--acc);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;z-index:9;max-width:90vw;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.view[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;display:grid;gap:10px}
+.panel label{font-size:14px;font-weight:600}
+.panel p{margin:0;font-size:14px;color:var(--mute)}
+pre{overflow-x:auto;background:#0a0814;border-radius:10px;padding:10px;font-size:13px;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);margin:12px 2px}
+.install{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#2a1f4d,#1b1533);border:1px solid var(--acc);border-radius:14px;padding:10px 12px;margin-top:14px;font-size:14px}
+.install[hidden]{display:none}.install img{width:40px;height:40px;border-radius:10px;flex:none}.install p{margin:0;flex:1}.install .btn{min-height:40px;padding:0 14px}
+.install .x{background:none;border:0;color:var(--mute);width:40px;height:40px;font-size:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <h1>Workspace · Tải video về<small id="clock"></small></h1>
+  <button class="pill" id="status" aria-pressed="false">Đang làm việc</button>
+</div></header>
+
+<main class="wrap">
+<section class="view" id="v-download">
+  <div class="install" id="install" hidden>
+    <img src="icons/icon-192.png" alt="">
+    <p id="installTxt">Cài “Tải video” ra màn hình chính để mở như app.</p>
+    <button class="btn" id="installBtn" type="button" hidden>Cài</button>
+    <button class="x" id="installX" type="button" aria-label="Đóng">×</button>
+  </div>
+  <h2>Tải video về</h2>
+  <p class="lead">Chọn video gốc hoặc bản băm chặt, kiểm tra % trùng rồi tải về máy để đăng.</p>
+  <details class="tip"><summary>Lưu nhiều video vào Ảnh trên iPhone</summary>
+    <p>Lần đầu: cài phím tắt <b>“Lưu nhiều video”</b> → Thêm phím tắt. Sau đó tick video → <b>Tải</b> → trong bảng chia sẻ chọn <b>Lưu … vào Ảnh</b> → Cho phép. Nên chọn 3–5 video mỗi lần để tránh treo máy.</p>
+  </details>
+  <form class="search" id="sf">
+    <input type="search" id="q" placeholder="Dán link sản phẩm hoặc gõ mã để tìm video…" autocomplete="off">
+    <button class="btn" type="submit">Tìm</button>
+  </form>
+  <div class="filters">
+    <select id="fCh" aria-label="Kênh"></select>
+    <select id="fType" aria-label="Loại video">
+      <option value="all">Gốc + Băm chặt</option><option value="goc">Chỉ video gốc</option><option value="bam">Chỉ video băm chặt</option>
+    </select>
+    <select id="fSt" aria-label="Trạng thái">
+      <option value="todo">Chưa tải về</option><option value="done">Đã tải về</option><option value="all">Tất cả</option>
+    </select>
+  </div>
+  <div class="bar"><span id="count"></span><button id="selAll" type="button">Chọn hết đang hiển thị</button></div>
+  <div class="list" id="list"></div>
+  <p class="note" id="srcNote"></p>
+</section>
+
+<section class="view" id="v-settings" hidden>
+  <h2>Cài đặt</h2>
+  <p class="lead">Nối tool với nguồn video thật của bạn.</p>
+  <div class="panel">
+    <label for="api">API trả danh sách video (JSON)</label>
+    <input type="url" id="api" placeholder="https://…/api/videos">
+    <div class="row"><button class="btn" id="loadApi" type="button">Tải từ API</button><button class="btn ghost" id="useDemo" type="button">Về dữ liệu mẫu</button></div>
+    <p>API cần trả JSON và cho phép CORS từ tên miền của app. Video cũng cần CORS thì nút Tải mới lấy được file.</p>
+  </div>
+  <div class="panel">
+    <label for="json">Hoặc dán JSON</label>
+    <textarea id="json" rows="6" placeholder='[{"id":"a1", ...}]'></textarea>
+    <button class="btn" id="loadJson" type="button">Dùng JSON này</button>
+    <p>Mỗi video gồm:</p>
+<pre>{ "id": "v1", "code": "MZ63W", "title": "Ánh Trang Anh – túi xách",
+  "channel": "Ánh Trang Anh", "type": "goc" | "bam", "variant": 2,
+  "duration": 99, "sizeMB": 275.9, "dupPct": 3,
+  "url": "https://…/video.mp4", "thumb": "https://…/thumb.jpg" }</pre>
+  </div>
+  <div class="panel">
+    <label>Lịch sử tải</label>
+    <p id="histInfo"></p>
+    <button class="btn ghost" id="clearHist" type="button">Xoá đánh dấu “đã tải”</button>
+  </div>
+</section>
+
+<section class="view" id="v-other" hidden>
+  <h2 id="otherT"></h2>
+  <div class="empty">Phần này chưa có trong bản dựng này. Tab Tải về và Cài đặt đã chạy được.</div>
+</section>
+</main>
+
+<div class="dock" id="dock"><div class="in">
+  <button class="btn ghost" id="clr" type="button" style="flex:0 0 auto">Bỏ chọn</button>
+  <button class="btn" id="dl" type="button">Tải</button>
+</div></div>
+
+<nav><div class="in" id="tabs"></div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('tvv_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('tvv_'+k,JSON.stringify(v))}catch{}}};
+
+const chans=[['Ánh Trang Anh','#e11d48'],['Hixe Studio','#2563eb'],['Nhà Mây Decor','#059669'],['Bếp Nhà Sóc','#d97706']];
+const prods=[['MZ63W','Túi tote da mềm – mở hộp'],['RB7X2','Váy hoa nhí đi biển'],['KD19A','Bộ nồi chống dính 5 món'],['LT44P','Đèn ngủ gỗ khắc tên'],['HX201','Review xe VinFast VF5 thuê tự lái']];
+function demo(){const out=[];let n=0;prods.forEach(([code,t],i)=>{const ch=chans[i%chans.length][0];const base=60+((i*37)%60);out.push({id:'d'+(n++),code,title:`${ch} – ${t}`,channel:ch,type:'goc',variant:0,duration:base,sizeMB:+(base*2.6).toFixed(1),dupPct:0});for(let v=1;v<=2+(i%2);v++)out.push({id:'d'+(n++),code,title:`${ch} – ${t}`,channel:ch,type:'bam',variant:v,duration:base-v*3,sizeMB:+((base-v*3)*2.7).toFixed(1),dupPct:[3,0,12,27,41][(i+v)%5]})});return out}
+
+let data=store.get('data',null)||demo();
+let isDemo=!store.get('data',null);
+let done=new Set(store.get('done',[]));
+let sel=new Set();
+let q='';
+const tabs=[['production','Sản xuất','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>'],['upload','Tải lên','<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'],['script','Kịch bản','<path d="M4 20h4L19 9l-4-4L4 16z"/>'],['download','Tải về','<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'],['settings','Cài đặt','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>']];
+let tab=['download','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'download';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+const color=ch=>(chans.find(c=>c[0]===ch)||[0,'hsl('+[...ch].reduce((a,c)=>a+c.charCodeAt(0),0)%360+' 60% 45%)'])[1];
+const initials=ch=>ch.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const dupCls=p=>p<10?'d-ok':p<30?'d-warn':'d-bad';
+const fmtMB=mb=>mb>=1024?(mb/1024).toFixed(2)+' GB':mb.toFixed(1)+' MB';
+function thumb(v){if(v.thumb)return `<img src="${esc(v.thumb)}" alt="" loading="lazy">`;const c=color(v.channel);return `<svg viewBox="0 0 90 160" aria-hidden="true"><defs><linearGradient id="g${esc(v.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#1b1530"/></linearGradient></defs><rect width="90" height="160" fill="url(#g${esc(v.id)})"/><circle cx="45" cy="70" r="16" fill="#fff3"/><path d="M40 62l13 8-13 8z" fill="#fff"/><text x="45" y="120" text-anchor="middle" font-size="11" fill="#fffc" font-family="sans-serif">${esc(v.code)}</text></svg>`}
+
+function filtered(){const ch=$('#fCh').value,ty=$('#fType').value,st=$('#fSt').value;
+  let key=q.trim().toLowerCase();const m=key.match(/[a-z0-9]{4,}(?=[^a-z0-9]*$)/i);if(key.includes('/')&&m)key=m[0].toLowerCase();
+  return data.filter(v=>(ch==='all'||v.channel===ch)&&(ty==='all'||v.type===ty)&&(st==='all'||(st==='done')===done.has(v.id))&&(!key||(v.code+' '+v.title).toLowerCase().includes(key)))}
+
+function renderChannels(){const cur=$('#fCh').value||'all';const cs=[...new Set(data.map(v=>v.channel))];$('#fCh').innerHTML='<option value="all">Tất cả kênh</option>'+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('#fCh').value=cs.includes(cur)?cur:'all'}
+
+function render(){const vs=filtered();
+  $('#count').textContent=`${vs.length} video`+(sel.size?` · đã chọn ${sel.size}`:'');
+  $('#list').innerHTML=vs.length?vs.map(v=>`<div class="item${sel.has(v.id)?' sel':''}${done.has(v.id)?' done':''}" data-id="${esc(v.id)}">
+    <button class="ck" type="button" aria-label="Chọn video" aria-pressed="${sel.has(v.id)}"><span></span></button>
+    <div class="th">${thumb(v)}<em>${esc(v.duration)}s</em></div>
+    <div><div class="ch"><span class="av" style="background:${esc(color(v.channel))}">${esc(initials(v.channel))}</span>${esc(v.channel)} · ${esc(v.code)}</div>
+    <div class="tt">${esc(v.title)}</div>
+    <div class="meta"><span class="tag ${v.type==='goc'?'goc':'bam'}">${v.type==='goc'?'Gốc':'Băm chặt · bản '+esc(v.variant)}</span>${esc(v.duration)}s · ${esc(fmtMB(+v.sizeMB||0))} · <span class="${dupCls(+v.dupPct||0)}">trùng ${esc(v.dupPct)}%</span>${done.has(v.id)?' · ✓ đã tải':''}</div></div></div>`).join(''):`<div class="empty">Không có video khớp bộ lọc.${$('#fSt').value==='todo'?' Có thể bạn đã tải hết — thử chọn “Tất cả”.':''}</div>`;
+  const all=vs.length&&vs.every(v=>sel.has(v.id));$('#selAll').textContent=all?'Bỏ chọn đang hiển thị':'Chọn hết đang hiển thị';
+  const mb=data.filter(v=>sel.has(v.id)).reduce((a,v)=>a+(+v.sizeMB||0),0);
+  $('#dl').textContent=sel.size?`Tải ${sel.size} video · ${fmtMB(mb)}`:'Tải';$('#dock').classList.toggle('on',sel.size>0);
+  $('#srcNote').textContent=isDemo?'Đang dùng dữ liệu mẫu. Nối nguồn thật trong tab Cài đặt.':`Nguồn: dữ liệu của bạn (${data.length} video).`;
+  $('#histInfo').textContent=`${done.size} video đang được đánh dấu đã tải.`}
+
+function renderTabs(){$('#tabs').innerHTML=tabs.map(([k,l,ic])=>`<button type="button" data-t="${k}" class="${tab===k?'on':''}" aria-current="${tab===k?'page':'false'}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('');
+  $('#v-download').hidden=tab!=='download';$('#v-settings').hidden=tab!=='settings';$('#v-other').hidden=['download','settings'].includes(tab);
+  $('#otherT').textContent=(tabs.find(t=>t[0]===tab)||[])[1]||'';$('#dock').style.display=tab==='download'?'':'none'}
+
+async function download(){const items=data.filter(v=>sel.has(v.id));if(!items.length)return;
+  if(items.length>5)toast('Nhiều hơn 5 video — iPhone có thể chậm, nên chia nhỏ.');
+  const real=items.filter(v=>v.url);
+  if(real.length){try{
+    toast(`Đang tải ${real.length} video…`);
+    const files=[];for(const v of real){const r=await fetch(v.url);if(!r.ok)throw new Error(r.status);const b=await r.blob();files.push(new File([b],`${v.code}_${v.type==='goc'?'goc':'bam'+v.variant}.mp4`,{type:b.type||'video/mp4'}))}
+    if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files})}
+    else{for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}}
+  }catch(e){if(e&&e.name==='AbortError')return;toast('Không tải được: '+(e.message||e)+'. Trình xem trước có thể chặn tải — chạy file trên host của bạn.');return}}
+  else toast('Dữ liệu mẫu không có file thật — đã đánh dấu “đã tải”.');
+  items.forEach(v=>done.add(v.id));store.set('done',[...done]);sel.clear();render()}
+
+function setData(arr,demoFlag){if(!Array.isArray(arr)||!arr.length||!arr.every(v=>v&&v.id!=null&&v.code&&v.channel))throw new Error('JSON cần là mảng video có id, code, channel');
+  data=arr.map(v=>({type:'goc',variant:0,duration:0,sizeMB:0,dupPct:0,title:v.code,...v,id:String(v.id)}));isDemo=demoFlag;store.set('data',demoFlag?null:data);sel.clear();renderChannels();render()}
+
+$('#sf').addEventListener('submit',e=>{e.preventDefault();q=$('#q').value;render()});
+$('#q').addEventListener('input',e=>{if(!e.target.value){q='';render()}});
+['#fCh','#fType','#fSt'].forEach(s=>$(s).addEventListener('change',()=>{store.set(s,$(s).value);render()}));
+$('#list').addEventListener('click',e=>{const it=e.target.closest('.item');if(!it)return;const id=it.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render()});
+$('#selAll').addEventListener('click',()=>{const vs=filtered();const all=vs.every(v=>sel.has(v.id));vs.forEach(v=>all?sel.delete(v.id):sel.add(v.id));render()});
+$('#clr').addEventListener('click',()=>{sel.clear();render()});
+$('#dl').addEventListener('click',download);
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;if(['download','settings'].includes(tab))history.replaceState(null,'','#'+tab);renderTabs();scrollTo(0,0)});
+$('#status').addEventListener('click',()=>{const away=!$('#status').classList.contains('away');setStatus(away);store.set('away',away)});
+function setStatus(away){const b=$('#status');b.classList.toggle('away',away);b.textContent=away?'☾ Vắng':'Đang làm việc';b.setAttribute('aria-pressed',away)}
+$('#loadApi').addEventListener('click',async()=>{const u=$('#api').value.trim();if(!u)return toast('Nhập địa chỉ API trước');store.set('api',u);try{const r=await fetch(u);const j=await r.json();setData(Array.isArray(j)?j:j.videos,false);toast(`Đã nạp ${data.length} video`)}catch(e){toast('Không gọi được API: '+(e.message||e))}});
+$('#loadJson').addEventListener('click',()=>{try{const j=JSON.parse($('#json').value);setData(Array.isArray(j)?j:j.videos,false);toast(`Đã nạp ${data.length} video`)}catch(e){toast(e.message)}});
+$('#useDemo').addEventListener('click',()=>{setData(demo(),true);toast('Đã về dữ liệu mẫu')});
+$('#clearHist').addEventListener('click',()=>{done.clear();store.set('done',[]);render();toast('Đã xoá đánh dấu')});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['download','settings'].includes(h)){tab=h;renderTabs()}});
+
+function tick(){const d=new Date();$('#clock').textContent='Hôm nay · '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
+tick();setInterval(tick,30000);
+$('#api').value=store.get('api','');setStatus(store.get('away',false));
+renderChannels();['#fCh','#fType','#fSt'].forEach(s=>{const v=store.get(s,null);if(v&&[...$(s).options].some(o=>o.value===v))$(s).value=v});
+renderTabs();render();
+
+// ---- PWA: service worker + lời mời cài app ----
+if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let deferred=null;
+const showInstall=t=>{if(standalone||store.get('installX',false))return;if(t)$('#installTxt').textContent=t;$('#install').hidden=false};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false;showInstall()});
+if(ios)showInstall('Cài ra màn hình chính: bấm nút Chia sẻ trong Safari → “Thêm vào MH chính”.');
+$('#installBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome==='accepted')$('#install').hidden=true});
+$('#installX').addEventListener('click',()=>{$('#install').hidden=true;store.set('installX',true)});
+addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('Đã cài app')});
+}
+</script>
+</body>
+</html>
